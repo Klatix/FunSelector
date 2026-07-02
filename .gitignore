@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 
 # deployment artifacts
 funselector.tar
+deploy.ps1
