@@ -37,6 +37,28 @@ targets arm64), so no emulation is needed and builds are fast.
 
 ## Deploying with Portainer
 
+### Automated (recommended)
+
+One-time setup: in Portainer go to *My account* → *Access tokens* →
+*Add access token*, copy the `ptr_…` token and persist it:
+
+```powershell
+setx PORTAINER_API_KEY "ptr_..."
+```
+
+Then every deploy (build → upload image → redeploy stack → prune old images)
+is a single command from the repo root (new terminal after `setx`):
+
+```powershell
+.\deploy.ps1
+```
+
+The script creates the `funselector` stack on first run and updates it on
+subsequent runs. Database data survives updates — it lives in the `pgdata`
+volume. Use `-SkipBuild` to redeploy the already-built `funselector.tar`.
+
+### Manual (fallback)
+
 1. **Import the image:** Portainer → *Images* → *Import* → upload `funselector.tar`.
 2. **Create the stack:** Portainer → *Stacks* → *Add stack* → name it
    `funselector` → paste the contents of `docker-compose.yml` → *Deploy*.
@@ -44,9 +66,5 @@ targets arm64), so no emulation is needed and builds are fast.
    the app image is the one you imported (`pull_policy: never`).
 3. Open **http://192.168.0.200:8080** from any device on your wifi.
 
-### Updating to a new version
-
-Rebuild + re-save the tar, import it again in Portainer (it replaces
-`funselector:latest`), then in the stack hit *Update the stack* →
-*Re-deploy*. Database data survives updates — it lives in the `pgdata`
-volume.
+To update manually: rebuild the tar, re-import it (replaces
+`funselector:latest`), then *Update the stack* → *Re-deploy*.
