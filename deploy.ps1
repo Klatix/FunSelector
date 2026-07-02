@@ -49,7 +49,7 @@ try {
 }
 
 Write-Host "[3/4] Redeploying stack '$StackName'..." -ForegroundColor Cyan
-$compose = Get-Content (Join-Path $PSScriptRoot "docker-compose.yml") -Raw
+$compose = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "docker-compose.yml"))
 try {
     $stacks = Invoke-RestMethod -Method Get -Uri "$PortainerUrl/api/stacks" -Headers $headers
     $stack = $stacks | Where-Object { $_.Name -eq $StackName -and $_.EndpointId -eq $EndpointId }

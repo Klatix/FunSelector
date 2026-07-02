@@ -1,4 +1,4 @@
-# Portainer stack for Nataniel Hub (Raspberry Pi, arm64).
+# Portainer stack for FunSelector (Raspberry Pi, arm64).
 # The app image (funselector:latest) is imported from a tar in Portainer;
 # the postgres image is pulled from Docker Hub.
 services:
