@@ -1,4 +1,4 @@
-namespace NatanielHub.Data;
+namespace FunSelector.Data;
 
 public class FoodItem
 {

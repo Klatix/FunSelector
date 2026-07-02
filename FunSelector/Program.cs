@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using NatanielHub.Components;
-using NatanielHub.Data;
-using NatanielHub.Services;
+using FunSelector.Components;
+using FunSelector.Data;
+using FunSelector.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -6,8 +6,8 @@ services:
     ports:
       - "5433:5432"
     environment:
-      POSTGRES_DB: natanielhub
-      POSTGRES_USER: natanielhub
+      POSTGRES_DB: funselector
+      POSTGRES_USER: funselector
       POSTGRES_PASSWORD: devpassword
     volumes:
       - pgdata-dev:/var/lib/postgresql/data

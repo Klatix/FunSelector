@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using NatanielHub.Data;
+using FunSelector.Data;
 
-namespace NatanielHub.Services;
+namespace FunSelector.Services;
 
 public class FoodItemService(IDbContextFactory<AppDbContext> dbFactory)
 {

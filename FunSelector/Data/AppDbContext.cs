@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace NatanielHub.Data;
+namespace FunSelector.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
