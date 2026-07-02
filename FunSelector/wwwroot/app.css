@@ -14,11 +14,115 @@ h1:focus {
     outline: none;
 }
 
+.shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem 1rem;
+    background: rgba(0, 0, 0, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand {
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-decoration: none;
+    background: linear-gradient(90deg, #ef476f, #ffd166, #06d6a0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+}
+
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-left: auto;
+}
+
+.menu-link {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #d7d7e8;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.menu-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.menu-link.active {
+    background: linear-gradient(135deg, #ef476f, #c9184a);
+    border-color: transparent;
+    color: #fff;
+}
+
+.link {
+    color: #ffd166;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
 .hub {
     max-width: 480px;
     margin: 0 auto;
     padding: 1.25rem 1rem 3rem;
     text-align: center;
+    width: 100%;
+}
+
+.options-page {
+    text-align: left;
+}
+
+.options-page h1 {
+    text-align: center;
+}
+
+.options-page h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+    color: #ffd166;
+}
+
+.options-page .panel {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+}
+
+.rename-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.7rem;
+    font-size: 1rem;
+    color: #f1f1f6;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid #ffd166;
+    border-radius: 10px;
+    outline: none;
+}
+
+.ok {
+    margin: 0.6rem 0 0;
+    color: #06d6a0;
 }
 
 .hub h1 {

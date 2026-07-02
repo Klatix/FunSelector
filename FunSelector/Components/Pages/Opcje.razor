@@ -1,0 +1,135 @@
+@page "/opcje"
+@inject AppState State
+@inject SettingsService Settings
+@inject WheelService Wheels
+@inject NavigationManager Nav
+
+<PageTitle>Opcje – @State.AppName</PageTitle>
+
+<div class="hub options-page">
+    <h1>Opcje ⚙️</h1>
+
+    <section class="panel">
+        <h2>Nazwa aplikacji</h2>
+        <form class="add-form" @onsubmit="SaveAppName" @onsubmit:preventDefault>
+            <input @bind="_appName" @bind:event="oninput" maxlength="50" placeholder="np. FunSelector" />
+            <button type="submit" class="btn add">Zapisz</button>
+        </form>
+        @if (_nameError is not null)
+        {
+            <p class="err">@_nameError</p>
+        }
+        @if (_nameSaved)
+        {
+            <p class="ok">Zapisano! ✅</p>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Strony</h2>
+        <form class="add-form" @onsubmit="AddWheel" @onsubmit:preventDefault>
+            <input @bind="_newWheelName" @bind:event="oninput" maxlength="100" placeholder="np. Filmy 🎬" />
+            <button type="submit" class="btn add">Dodaj stronę</button>
+        </form>
+        @if (_wheelError is not null)
+        {
+            <p class="err">@_wheelError</p>
+        }
+
+        <ul class="items">
+            @foreach (var wheel in _wheels)
+            {
+                <li>
+                    @if (_editingId == wheel.Id)
+                    {
+                        <input class="rename-input" @bind="_editName" @bind:event="oninput" maxlength="100" />
+                        <span class="row-btns">
+                            <button class="btn add" @onclick="() => SaveRename(wheel.Id)">Zapisz</button>
+                            <button class="btn toggle" @onclick="CancelRename">Anuluj</button>
+                        </span>
+                    }
+                    else
+                    {
+                        <a class="item-name link" href="@($"kolo/{wheel.Id}")">@wheel.Name</a>
+                        <span class="row-btns">
+                            <button class="btn toggle" @onclick="() => StartRename(wheel)">Zmień nazwę</button>
+                            <button class="btn del" @onclick="() => DeleteWheel(wheel.Id)">
+                                @(_confirmDeleteId == wheel.Id ? "Na pewno?" : "Usuń")
+                            </button>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+</div>
+
+@code {
+    private List<Wheel> _wheels = [];
+    private string _appName = "";
+    private string? _nameError;
+    private bool _nameSaved;
+    private string _newWheelName = "";
+    private string? _wheelError;
+    private int? _editingId;
+    private string _editName = "";
+    private int? _confirmDeleteId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _appName = State.AppName;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync() => _wheels = await Wheels.GetWheelsAsync();
+
+    private async Task SaveAppName()
+    {
+        _nameError = await Settings.SetAppNameAsync(_appName);
+        _nameSaved = _nameError is null;
+    }
+
+    private async Task AddWheel()
+    {
+        var (id, error) = await Wheels.AddWheelAsync(_newWheelName);
+        _wheelError = error;
+        if (id is not null)
+        {
+            _newWheelName = "";
+            await ReloadAsync();
+        }
+    }
+
+    private void StartRename(Wheel wheel)
+    {
+        _editingId = wheel.Id;
+        _editName = wheel.Name;
+        _confirmDeleteId = null;
+        _wheelError = null;
+    }
+
+    private void CancelRename() => _editingId = null;
+
+    private async Task SaveRename(int id)
+    {
+        _wheelError = await Wheels.RenameWheelAsync(id, _editName);
+        if (_wheelError is null)
+        {
+            _editingId = null;
+            await ReloadAsync();
+        }
+    }
+
+    private async Task DeleteWheel(int id)
+    {
+        if (_confirmDeleteId != id)
+        {
+            _confirmDeleteId = id;
+            return;
+        }
+
+        _confirmDeleteId = null;
+        await Wheels.DeleteWheelAsync(id);
+        await ReloadAsync();
+    }
+}

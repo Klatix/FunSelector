@@ -1,6 +1,9 @@
-# Nataniel Hub 🍕
+# FunSelector 🎡
 
-A tiny self-hosted web app for choosing what to eat. Add food options to a roulette wheel, hit **Choose**, and let fate decide dinner.
+A tiny self-hosted decision app. Create as many roulette pages as you like
+(food, movies, games…), fill each wheel with options, hit **Wybierz!**, and
+let fate decide. Items can be temporarily disabled without deleting them, and
+the app name shown in the header is configurable on the options page.
 
 - **Stack:** .NET 10 · Blazor (Interactive Server) · PostgreSQL · EF Core
 - **Runs on:** Raspberry Pi (arm64) via Docker / Portainer
@@ -18,16 +21,15 @@ docker compose -f docker-compose.dev.yml up -d
 dotnet run --project FunSelector
 ```
 
-The app applies EF Core migrations automatically on startup and seeds a few
-starter items on first run.
+The app applies EF Core migrations automatically on startup and seeds a
+starter page ("Jedzenie") on first run.
 
 ## Building the Raspberry Pi image
 
 On a Windows/x64 PC with Docker Desktop running:
 
 ```bash
-docker buildx build --platform linux/arm64 -t funselector:latest .
-docker save -o funselector.tar funselector:latest
+docker buildx build --platform linux/arm64 -t funselector:latest --output type=docker,dest=funselector.tar .
 ```
 
 The Dockerfile cross-compiles (build stage runs natively on your PC, output
@@ -37,7 +39,7 @@ targets arm64), so no emulation is needed and builds are fast.
 
 1. **Import the image:** Portainer → *Images* → *Import* → upload `funselector.tar`.
 2. **Create the stack:** Portainer → *Stacks* → *Add stack* → name it
-   `nataniel-hub` → paste the contents of `docker-compose.yml` → *Deploy*.
+   `funselector` → paste the contents of `docker-compose.yml` → *Deploy*.
    The `postgres:17-alpine` image is pulled from Docker Hub automatically;
    the app image is the one you imported (`pull_policy: never`).
 3. Open **http://192.168.0.200:8080** from any device on your wifi.

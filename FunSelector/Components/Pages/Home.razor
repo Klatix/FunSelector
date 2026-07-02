@@ -1,206 +1,50 @@
 @page "/"
-@rendermode InteractiveServer
-@using System.Globalization
-@using FunSelector.Data
-@using FunSelector.Services
-@inject FoodItemService Foods
+@inject WheelService Wheels
+@inject NavigationManager Nav
+@inject AppState State
 
-<PageTitle>Nataniel Hub</PageTitle>
+<PageTitle>@State.AppName</PageTitle>
 
-<div class="hub">
-    <h1>Nataniel Hub</h1>
-    <p class="tagline">Co dziś jemy? 🍽️</p>
+@if (_loaded)
+{
+    <div class="hub">
+        <h1>@State.AppName</h1>
+        <p class="tagline">Nie masz jeszcze żadnej strony z kołem.</p>
 
-    <div class="wheel-wrap">
-        <div class="pointer"></div>
-        <div class="wheel" style="transform: rotate(@S(_rotation)deg)">
-            <svg viewBox="0 0 300 300" class="wheel-svg">
-                @if (_enabled.Count == 0)
-                {
-                    <circle cx="150" cy="150" r="145" fill="#2b2b40" stroke="#1b1b2f" stroke-width="2" />
-                }
-                else if (_enabled.Count == 1)
-                {
-                    <circle cx="150" cy="150" r="145" fill="@ColorFor(0)" stroke="#1b1b2f" stroke-width="2" />
-                    @SvgLabel(150, 80, 0, Label(_enabled[0].Name))
-                }
-                else
-                {
-                    @for (var i = 0; i < _enabled.Count; i++)
-                    {
-                        <path d="@SegmentPath(i)" fill="@ColorFor(i)" stroke="#1b1b2f" stroke-width="2" />
-                    }
-                    @for (var i = 0; i < _enabled.Count; i++)
-                    {
-                        var (x, y, angle) = LabelPos(i);
-                        @SvgLabel(x, y, angle, Label(_enabled[i].Name))
-                    }
-                }
-                <circle cx="150" cy="150" r="22" class="hubcap" />
-            </svg>
+        <div class="panel">
+            <form class="add-form" @onsubmit="CreateWheel" @onsubmit:preventDefault>
+                <input @bind="_name" @bind:event="oninput" maxlength="100" placeholder="np. Jedzenie 🍕" />
+                <button type="submit" class="btn add">Utwórz stronę</button>
+            </form>
+            @if (_error is not null)
+            {
+                <p class="err">@_error</p>
+            }
         </div>
     </div>
-
-    <button class="spin-btn" @onclick="Spin" disabled="@(_isSpinning || _enabled.Count == 0)">
-        @(_isSpinning ? "Kręcimy… 🥁" : "Wybierz! 🎲")
-    </button>
-
-    @if (_enabled.Count == 0)
-    {
-        <p class="hint">Dodaj lub włącz przynajmniej jedną opcję, żeby zakręcić kołem.</p>
-    }
-
-    @if (_result is not null)
-    {
-        <div class="result">Dziś jemy: <strong>@_result</strong>! 🎉</div>
-    }
-
-    <div class="panel">
-        <form class="add-form" @onsubmit="AddItem" @onsubmit:preventDefault>
-            <input @bind="_newName" @bind:event="oninput" maxlength="100"
-                   placeholder="np. Sushi 🍣" disabled="@_isSpinning" />
-            <button type="submit" class="btn add" disabled="@_isSpinning">Dodaj</button>
-        </form>
-
-        @if (_error is not null)
-        {
-            <p class="err">@_error</p>
-        }
-
-        <ul class="items">
-            @foreach (var item in _items)
-            {
-                <li>
-                    <span class="item-name @(item.IsEnabled ? "" : "off")">@item.Name</span>
-                    <span class="row-btns">
-                        <button class="btn toggle" disabled="@_isSpinning"
-                                @onclick="() => ToggleItem(item)">@(item.IsEnabled ? "Wyłącz" : "Włącz")</button>
-                        <button class="btn del" disabled="@_isSpinning"
-                                @onclick="() => RemoveItem(item)">Usuń</button>
-                    </span>
-                </li>
-            }
-        </ul>
-    </div>
-</div>
+}
 
 @code {
-    private static readonly string[] Palette =
-        ["#ef476f", "#ffd166", "#06d6a0", "#118ab2", "#f78c6b", "#9b5de5", "#43aa8b", "#f9c74f"];
-
-    private List<FoodItem> _items = [];
-    private List<FoodItem> _enabled = [];
-    private string _newName = "";
+    private bool _loaded;
+    private string _name = "";
     private string? _error;
-    private string? _result;
-    private double _rotation;
-    private bool _isSpinning;
 
-    protected override async Task OnInitializedAsync() => await ReloadAsync();
-
-    private async Task ReloadAsync()
+    protected override async Task OnInitializedAsync()
     {
-        _items = await Foods.GetAllAsync();
-        _enabled = _items.Where(i => i.IsEnabled).ToList();
-    }
-
-    private async Task AddItem()
-    {
-        _error = await Foods.AddAsync(_newName);
-        if (_error is null)
+        var wheels = await Wheels.GetWheelsAsync();
+        if (wheels.Count > 0)
         {
-            _newName = "";
-            _result = null;
-            await ReloadAsync();
-        }
-    }
-
-    private async Task ToggleItem(FoodItem item)
-    {
-        await Foods.SetEnabledAsync(item.Id, !item.IsEnabled);
-        _error = null;
-        _result = null;
-        await ReloadAsync();
-    }
-
-    private async Task RemoveItem(FoodItem item)
-    {
-        await Foods.RemoveAsync(item.Id);
-        _error = null;
-        _result = null;
-        await ReloadAsync();
-    }
-
-    private async Task Spin()
-    {
-        if (_isSpinning || _enabled.Count == 0)
+            Nav.NavigateTo($"kolo/{wheels[0].Id}");
             return;
-
-        _isSpinning = true;
-        _result = null;
-        _error = null;
-
-        var idx = Random.Shared.Next(_enabled.Count);
-        var winner = _enabled[idx];
-        var segment = 360.0 / _enabled.Count;
-        var center = (idx + 0.5) * segment;
-        var jitter = (Random.Shared.NextDouble() - 0.5) * segment * 0.7;
-        var target = center + jitter;
-        var current = ((_rotation % 360) + 360) % 360;
-        var delta = (((-target - current) % 360) + 360) % 360;
-        _rotation += 5 * 360 + delta;
-        StateHasChanged();
-
-        await Task.Delay(4500);
-
-        _result = winner.Name;
-        _isSpinning = false;
+        }
+        _loaded = true;
     }
 
-    private string SegmentPath(int i)
+    private async Task CreateWheel()
     {
-        var n = _enabled.Count;
-        var a0 = i * 360.0 / n;
-        var a1 = (i + 1) * 360.0 / n;
-        var (x0, y0) = Point(a0, 145);
-        var (x1, y1) = Point(a1, 145);
-        return $"M150,150 L{S(x0)},{S(y0)} A145,145 0 0 1 {S(x1)},{S(y1)} Z";
+        var (id, error) = await Wheels.AddWheelAsync(_name);
+        _error = error;
+        if (id is not null)
+            Nav.NavigateTo($"kolo/{id}");
     }
-
-    private (double X, double Y, double Angle) LabelPos(int i)
-    {
-        var n = _enabled.Count;
-        var mid = (i + 0.5) * 360.0 / n;
-        var (x, y) = Point(mid, 90);
-        return (x, y, mid - 90);
-    }
-
-    private static (double X, double Y) Point(double angleDeg, double radius)
-    {
-        var rad = angleDeg * Math.PI / 180.0;
-        return (150 + radius * Math.Sin(rad), 150 - radius * Math.Cos(rad));
-    }
-
-    private string ColorFor(int i)
-    {
-        var n = _enabled.Count;
-        if (n > 1 && i == n - 1 && n % Palette.Length == 1)
-            return Palette[2];
-        return Palette[i % Palette.Length];
-    }
-
-    private static string Label(string name) =>
-        name.Length > 16 ? name[..15] + "…" : name;
-
-    private static MarkupString SvgLabel(double x, double y, double angle, string name)
-    {
-        var size = name.Length > 10 ? 11 : 14;
-        var encoded = System.Net.WebUtility.HtmlEncode(name);
-        return new MarkupString(
-            $"<text x=\"{S(x)}\" y=\"{S(y)}\" text-anchor=\"middle\" class=\"seg-label\" " +
-            $"font-size=\"{size}\" transform=\"rotate({S(angle)}, {S(x)}, {S(y)})\">{encoded}</text>");
-    }
-
-    private static string S(double value) =>
-        value.ToString("0.###", CultureInfo.InvariantCulture);
 }

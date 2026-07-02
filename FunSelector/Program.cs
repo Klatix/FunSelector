@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using FunSelector.Components;
 using FunSelector.Data;
 using FunSelector.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +10,9 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
-builder.Services.AddScoped<FoodItemService>();
+builder.Services.AddSingleton<AppState>();
+builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<WheelService>();
 
 var app = builder.Build();
 
@@ -40,15 +42,22 @@ static async Task MigrateAndSeedAsync(WebApplication app)
         {
             await using var db = await factory.CreateDbContextAsync();
             await db.Database.MigrateAsync();
-            if (!await db.FoodItems.AnyAsync())
+
+            if (!await db.Wheels.AnyAsync())
             {
-                db.FoodItems.AddRange(
-                    new FoodItem { Name = "McDonalds" },
-                    new FoodItem { Name = "Pizza" },
-                    new FoodItem { Name = "Burgers" });
+                db.Wheels.Add(new Wheel
+                {
+                    Name = "Jedzenie",
+                    Items =
+                    [
+                        new WheelItem { Name = "McDonalds" },
+                        new WheelItem { Name = "Pizza" },
+                        new WheelItem { Name = "Burgers" }
+                    ]
+                });
                 await db.SaveChangesAsync();
             }
-            return;
+            break;
         }
         catch (Exception ex) when (attempt < maxAttempts)
         {
@@ -57,4 +66,7 @@ static async Task MigrateAndSeedAsync(WebApplication app)
             await Task.Delay(TimeSpan.FromSeconds(3));
         }
     }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<SettingsService>().LoadAsync();
 }
