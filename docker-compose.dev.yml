@@ -1,0 +1,16 @@
+# Local development database only:
+#   docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:17-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: natanielhub
+      POSTGRES_USER: natanielhub
+      POSTGRES_PASSWORD: devpassword
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+
+volumes:
+  pgdata-dev:

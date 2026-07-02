@@ -1,0 +1,27 @@
+# Portainer stack for Nataniel Hub (Raspberry Pi, arm64).
+# The app image (natanielhub:latest) is imported from a tar in Portainer;
+# the postgres image is pulled from Docker Hub.
+services:
+  app:
+    image: natanielhub:latest
+    pull_policy: never
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__Default: "Host=db;Database=natanielhub;Username=natanielhub;Password=c149593c1119c8985aafa91fb333c22f"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: natanielhub
+      POSTGRES_USER: natanielhub
+      POSTGRES_PASSWORD: c149593c1119c8985aafa91fb333c22f
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
